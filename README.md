@@ -104,7 +104,7 @@ per-operation cost go away.
 - Pluggable eviction policies (LFU, W-TinyLFU) behind the same interface.
 - A tiny HTTP/metrics endpoint so it can run as a standalone sidecar.
 
-## Scope / honesty
+## Scope and limits
 
 This is a work sample, not a battle-tested production cache. It favours clear,
 correct code over squeezing out the last nanosecond. The design choices above
