@@ -89,6 +89,26 @@ other and paying for the contention on top. Splitting into 64 shards removes
 that bottleneck and the same ten threads reach ~6.3 M ops/s, roughly **4.8x**
 the single-lock version. That gap is the whole point of the sharded design.
 
+### On a 40-core Xeon
+
+Same binary, unchanged: Intel Xeon Gold 6148 (2 x 20 cores, no SMT), one whole
+node of IIT Kharagpur's PARAM Shakti cluster, Linux 3.10, GCC 13.4, Release
+with `-O2`. Median of four runs, spread under ±1.2% on every row. The bench
+sizes its thread count from `hardware_concurrency()`, so it ran **40 threads**
+here against 10 on the M4. The workload is the same, the thread count is not.
+
+| Setup | Throughput |
+|---|---|
+| Single thread (no lock) | ~6.1 M ops/s |
+| 40 threads, **1 global lock** | ~0.44 M ops/s |
+| 40 threads, **64 shards** | ~10.0 M ops/s |
+
+Contention gets much worse with more cores. One lock under 40 threads is
+**14x slower** than a single thread, and 64 shards beat it by **~23x**. But
+40 threads still only reach 1.6x of one thread, and these 40 cores are all the
+same. So the M4's slower efficiency cores are not the main reason for the small
+scaling described below. The per-operation lock and hash probe are.
+
 Worth being precise about what this does *not* show: ten threads only beat one
 thread by about 1.2x, nowhere near 10x. The work per operation is small enough
 that the per-shard mutex acquire/release and the hash-map probe dominate, and
